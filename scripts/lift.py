@@ -17,7 +17,7 @@ LIFT = ['scripts/validate.mjs', 'scripts/intake.mjs', 'scripts/lib/registry-dir.
 for rel in LIFT:
     src, dst = consumer / rel, here / rel
     dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)
-for d in ['schemas/fixtures/v0', 'schemas/fixtures/v1', 'intake/samples']:
+for d in ['schemas/fixtures/v0', 'schemas/fixtures/v1', 'intake/samples', 'site/try', 'site/data']:
     shutil.rmtree(here / d, ignore_errors=True); shutil.copytree(consumer / d, here / d)
 
 t = (consumer / 'scripts/build.mjs').read_text(encoding='utf8')
@@ -56,5 +56,9 @@ sub("""for (const f of readdirSync(join(root, 'site', 'docs')).filter((f) => f.e
     copyFileSync(join(siteDir, 'docs', f), join(dist, 'docs', f));
   }
 }""")
+# The moku demo's page, script and data come from the consumer's site folder too.
+sub("readFileSync(join(root, 'site', 'data', f), 'utf8')", "readFileSync(join(siteDir, 'data', f), 'utf8')")
+sub("readFileSync(join(root, 'site', 'try', f), 'utf8')", "readFileSync(join(siteDir, 'try', f), 'utf8')")
+sub("readFileSync(join(root, 'site', 'styles.css'), 'utf8')", "readFileSync(join(siteDir, 'styles.css'), 'utf8')")
 (here / 'scripts/build.mjs').write_text(t, encoding='utf8')
 print(f'lifted from {consumer}')
